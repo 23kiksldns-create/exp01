@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       snapshot:
-        description: 'Snapshot release tag (e.g. snap-d082105)'
+        description: 'Snapshot release tag (e.g. snap-6690a49)'
         required: true
         type: string
       plan:
@@ -129,6 +129,21 @@ jobs:
           gh release download "${{ inputs.snapshot }}" --repo "${{ github.repository }}" --pattern "*.tar.zst" --dir .snap
           tar --zstd -xf .snap/*.tar.zst
           rm -rf .snap
+
+      - name: Cache immutable math-books
+        uses: actions/cache@v4
+        with:
+          path: build/math
+          key: math-books-exp01-v1
+
+      - name: Ensure build/math from math-books release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f build/math/index.json ]; then
+            mkdir -p build/math
+            gh release download math-books --repo "${{ github.repository }}" --dir build/math
+          fi
 
       - name: Setup Node 22
         uses: actions/setup-node@v4
