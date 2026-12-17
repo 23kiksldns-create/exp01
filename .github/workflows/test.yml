@@ -18,12 +18,12 @@ permissions:
   actions: read
 
 env:
-  PW_VERSION: '1.52.0'
+  PW_VERSION: 'latest'
 
 jobs:
   plan:
     name: Build Matrix (${{ inputs.plan }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
       matrix: ${{ steps.parse.outputs.matrix }}
@@ -71,10 +71,10 @@ jobs:
               for item in items:
                   if isinstance(item, str):
                       tid = item
-                      runner = "macos-latest" if tid == "safari" else "ubuntu-latest"
+                      runner = "macos-latest" if tid == "safari" else "ubuntu-24.04"
                   else:
                       tid = item["id"]
-                      runner = "macos-latest" if tid == "safari" else item.get("runner", "ubuntu-latest")
+                      runner = "macos-latest" if tid == "safari" else item.get("runner", "ubuntu-24.04")
                   out.append({"task": tid, "runner": runner})
               return out
 
@@ -178,7 +178,7 @@ jobs:
           mkdir -p .ci-pw
           if [ ! -d ".ci-pw/node_modules/playwright" ]; then
             npm --prefix .ci-pw init -y >/dev/null 2>&1 || true
-            npm --prefix .ci-pw install --no-audit --no-fund "playwright@${PW_VERSION}" "playwright-core@${PW_VERSION}"
+            npm --prefix .ci-pw install --no-audit --no-fund playwright playwright-core
           fi
           if [ "${{ runner.os }}" = "Linux" ]; then
             npx --prefix .ci-pw playwright install-deps chromium webkit
