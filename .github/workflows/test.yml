@@ -13,6 +13,11 @@ on:
         required: true
         default: 'smoke'
         type: string
+      parallel:
+        description: 'Adaptive max-parallel (3..10, computed by ci.sh from 8-repo queue)'
+        required: false
+        default: '4'
+        type: string
 
 permissions:
   contents: read
@@ -113,7 +118,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: ${{ fromJSON(inputs.parallel || '4') }}
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - name: Ensure zstd & ffmpeg
@@ -218,7 +223,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: ${{ fromJSON(inputs.parallel || '4') }}
       matrix: ${{ fromJson(needs.plan.outputs.post_matrix) }}
     steps:
       - name: Ensure zstd
