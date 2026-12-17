@@ -134,13 +134,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/math
-          key: math-books-exp01-v1
+          key: math-books-exp01-v2
 
       - name: Ensure build/math from math-books release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ ! -f build/math/index.json ]; then
+          if [ ! -f build/math/certificate.json ]; then
             mkdir -p build/math
             gh release download math-books --repo "${{ github.repository }}" --dir build/math
           fi
