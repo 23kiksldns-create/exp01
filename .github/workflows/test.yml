@@ -279,3 +279,24 @@ jobs:
           path: ci-results/
           retention-days: 7
           if-no-files-found: warn
+
+      - name: Compute 17f admission proof digest
+        id: proof
+        run: |
+          for f in "ci-results/${{ matrix.task }}/ADMISSION.json" "ci-results/${{ matrix.task }}/INDEPENDENT.json"; do
+            if [ -f "$f" ]; then
+              echo "file=$f" >> "$GITHUB_OUTPUT"
+              digest=$(sha256sum "$f" 2>/dev/null | awk '{print $1}' || shasum -a 256 "$f" | awk '{print $1}')
+              echo "digest=$digest" >> "$GITHUB_OUTPUT"
+              echo "17f proof ready: $f -> av-$digest"
+              break
+            fi
+          done
+
+      - name: Upload 17f admission proof artifact
+        if: steps.proof.outputs.digest != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: av-${{ steps.proof.outputs.digest }}
+          path: ${{ steps.proof.outputs.file }}
+          retention-days: 14
