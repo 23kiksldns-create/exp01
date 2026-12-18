@@ -198,6 +198,8 @@ jobs:
 
       - name: Execute qa/ci/run.sh ${{ matrix.task }}
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CI_REPO: ${{ github.repository }}
           NODE_PATH: ${{ github.workspace }}/.ci-pw/node_modules
           CI_SNAPSHOT: ${{ inputs.snapshot }}
           CI_PLAN: ${{ inputs.plan }}
@@ -263,6 +265,8 @@ jobs:
 
       - name: Execute qa/ci/run.sh ${{ matrix.task }}
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CI_REPO: ${{ github.repository }}
           CI_INCOMING_DIR: ${{ github.workspace }}/.ci-incoming
           CI_SNAPSHOT: ${{ inputs.snapshot }}
           CI_PLAN: ${{ inputs.plan }}
